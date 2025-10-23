@@ -1,73 +1,149 @@
-# Console Flame Animation
+# Flame Project - Console Animations Framework
 
-A simple console application that displays an animated flame effect in the terminal.
+An extensible console animation framework featuring multiple animation types rendered in the terminal.
 
 ## Features
 
-- Real-time fire simulation using particle propagation algorithm
-- Gradient color rendering (red → orange → yellow)
-- Adaptive terminal size detection
-- Smooth 30 FPS animation
-- Clean keyboard interrupt handling
+- **Multiple animations**: Fire (more coming soon)
+- **CLI-based launching**: Simple command-line interface
+- **Extensible architecture**: Easy to add new animations
+- **Adaptive terminal sizing**: Automatically adjusts to terminal dimensions
+- **Rich color rendering**: ANSI 256-color support
+- **Smooth animations**: Configurable frame rates
+- **Clean keyboard interrupt handling**: Ctrl+C gracefully exits
 
 ## Requirements
 
 - Python 3.7+
 - Terminal with ANSI color support (standard on macOS/Linux)
 
+## Installation
+
+### Option 1: Direct execution (development)
+```bash
+python -m flame_project fire
+```
+
+### Option 2: Install as package (recommended)
+```bash
+pip install -e .
+flame_project fire
+```
+
 ## Usage
 
-Run the application:
+### Run animations
 
 ```bash
-python flame.py
+# Using module execution
+python -m flame_project fire
+
+# Using installed console script
+flame_project fire
 ```
 
-Or make it executable:
+### List available animations
 
 ```bash
-chmod +x flame.py
-./flame.py
+flame_project --list
 ```
 
-Press `Ctrl+C` to exit.
+### Get help
 
-## How It Works
+```bash
+flame_project --help
+```
 
-The flame animation uses a bottom-up heat propagation algorithm:
+Press `Ctrl+C` to exit any animation.
 
-1. Heat is generated at the bottom (fuel source)
-2. Heat propagates upward with decay and randomization
-3. Horizontal drift creates realistic flicker effect
-4. Intensity values are mapped to colored characters
+## Architecture
 
-## Technical Details
+```
+flame_project/
+├── flame_project/              # Main package
+│   ├── main.py                 # CLI entry point
+│   ├── __main__.py             # Module execution support
+│   ├── animations/             # Animation implementations
+│   │   ├── base.py             # BaseAnimation abstract class
+│   │   ├── fire.py             # Fire animation
+│   │   └── __init__.py         # Animation registry
+│   └── utils/
+│       └── terminal.py         # Terminal utilities
+├── setup.py                    # Package configuration
+└── pyproject.toml              # Modern Python packaging
+```
 
-- **Algorithm**: Cellular automata-based fire simulation
-- **Rendering**: ANSI 256-color escape sequences
-- **Characters**: Unicode block elements (░▒▓█)
-- **Performance**: Adaptive to terminal size with percentage-based scaling
-- **Frame Rate**: 15 FPS with consistent timing
+## Available Animations
 
-## Configuration
+### Fire
+Real-time fire simulation using cellular automata-based heat propagation:
+- Bottom-up heat propagation with decay
+- Horizontal drift for realistic flicker
+- Gradient coloring (dark red → orange → yellow)
+- 15 FPS smooth animation
 
-You can modify the following parameters in `flame.py`:
+Configuration parameters in `flame_project/animations/fire.py`:
+- FPS: `self.fps = 15` (line 128)
+- Heat source intensity: `random.randint(70, 95)` (line 50)
+- Spark probability: `0.10` (line 39)
 
-- **Height percentage**: `term_height * 0.7` - Controls flame height as percentage of terminal (flame.py:143)
-- **Width**: Full terminal width (flame.py:145)
-- **Animation FPS**: `ANIMATION_FPS = 15` - Frame rate control (flame.py:138-139)
-- **Intensity thresholds and colors**: `_get_colored_char()` method (flame.py:81-113)
+## Adding New Animations
+
+1. Create new file in `flame_project/animations/` (e.g., `waves.py`)
+2. Implement class inheriting from `BaseAnimation`:
+
+```python
+from flame_project.animations.base import BaseAnimation
+
+class WavesAnimation(BaseAnimation):
+    def run(self):
+        # Your animation loop here
+        while self.running:
+            # Update and render animation
+            pass
+```
+
+3. Register in `flame_project/animations/__init__.py`:
+
+```python
+from flame_project.animations.waves import WavesAnimation
+
+ANIMATIONS = {
+    "fire": FireAnimation,
+    "waves": WavesAnimation,  # Add new animation
+}
+```
+
+4. Run: `flame_project waves`
+
+## Development
+
+### Project structure
+- `flame_project/animations/base.py`: Base class with setup/cleanup hooks
+- `flame_project/utils/terminal.py`: Shared terminal utilities
+- `flame_project/main.py`: CLI argument parsing and animation launcher
+
+### Running tests
+```bash
+# Test module execution
+python -m flame_project fire
+
+# Test installed package
+pip install -e .
+flame_project fire
+flame_project --list
+```
 
 ## Troubleshooting
 
-**Issue**: Colors not displaying correctly
+**Colors not displaying correctly**
+- Ensure terminal supports 256-color ANSI mode
 
-- Solution: Ensure your terminal supports 256-color mode
+**Slow performance or flickering**
+- Terminal size affects performance
+- Try reducing terminal dimensions
+- Adjust FPS in animation configuration
 
-**Issue**: Flickering or slow performance
-
-- Solution: Reduce flame dimensions or increase frame_delay
-
-**Issue**: Flame doesn't fit on screen
-
-- Solution: Terminal size is detected automatically; try maximizing your terminal window
+**Animation doesn't fit screen**
+- Automatically adapts to terminal size
+- Maximize terminal window for best experience
