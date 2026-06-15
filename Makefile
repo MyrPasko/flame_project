@@ -4,7 +4,7 @@ VENV_PYTHON := $(VENV_DIR)/bin/python
 VENV_FLAME := $(VENV_DIR)/bin/flame_project
 INSTALL_STAMP := $(VENV_DIR)/.installed
 
-.PHONY: venv install run list help clean
+.PHONY: venv install run hot cold cuprum list help clean
 
 venv: $(VENV_PYTHON)
 
@@ -22,6 +22,15 @@ install: $(INSTALL_STAMP)
 
 run: $(INSTALL_STAMP)
 	$(VENV_FLAME) fire
+
+hot: $(INSTALL_STAMP)
+	$(VENV_FLAME) fire --palette hot
+
+cold: $(INSTALL_STAMP)
+	$(VENV_FLAME) fire --palette cold
+
+cuprum: $(INSTALL_STAMP)
+	$(VENV_FLAME) fire --palette cuprum
 
 list: $(INSTALL_STAMP)
 	$(VENV_FLAME) --list

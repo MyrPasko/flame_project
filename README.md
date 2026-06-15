@@ -50,11 +50,18 @@ python3 -m venv .venv
 # Using module execution
 python3 -m flame_project fire
 
+# Use a different flame palette
+python3 -m flame_project fire --palette cold
+python3 -m flame_project fire --palette cuprum
+
 # Using installed console script
 ./.venv/bin/flame_project fire
 
 # Or via Make
 make run
+make hot
+make cold
+make cuprum
 ```
 
 ### List available animations
@@ -106,7 +113,7 @@ flame_project/
 Real-time fire simulation using cellular automata-based heat propagation:
 - Bottom-up heat propagation with decay
 - Horizontal drift for realistic flicker
-- Gradient coloring (dark red → orange → yellow)
+- Multiple palettes: `hot`, `cold`, and `cuprum`
 - 15 FPS smooth animation
 
 Configuration parameters in `flame_project/animations/fire.py`:
