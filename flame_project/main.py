@@ -19,7 +19,7 @@ Options:
 
 Examples:
   flame_project fire
-  python -m flame_project fire
+  python3 -m flame_project fire
 """
     print(usage)
 

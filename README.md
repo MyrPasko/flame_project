@@ -16,18 +16,30 @@ An extensible console animation framework featuring multiple animation types ren
 
 - Python 3.7+
 - Terminal with ANSI color support (standard on macOS/Linux)
+- A Python 3 interpreter available as `python3`
 
 ## Installation
 
-### Option 1: Direct execution (development)
+### Option 1: Direct execution (recommended)
 ```bash
-python -m flame_project fire
+python3 -m flame_project fire
 ```
 
-### Option 2: Install as package (recommended)
+### Option 2: Install as package (optional)
 ```bash
-pip install -e .
-flame_project fire
+make install
+./.venv/bin/flame_project fire
+```
+
+This uses `pip install -e . --no-build-isolation`, which is more reliable in
+restricted or offline environments where `pip` cannot download build
+dependencies into an isolated build environment.
+
+If you prefer the manual path:
+
+```bash
+python3 -m venv .venv
+./.venv/bin/python -m pip install -e . --no-build-isolation
 ```
 
 ## Usage
@@ -36,22 +48,37 @@ flame_project fire
 
 ```bash
 # Using module execution
-python -m flame_project fire
+python3 -m flame_project fire
 
 # Using installed console script
-flame_project fire
+./.venv/bin/flame_project fire
+
+# Or via Make
+make run
 ```
 
 ### List available animations
 
 ```bash
-flame_project --list
+python3 -m flame_project --list
+
+# Or, after installation
+./.venv/bin/flame_project --list
+
+# Or via Make
+make list
 ```
 
 ### Get help
 
 ```bash
-flame_project --help
+python3 -m flame_project --help
+
+# Or, after installation
+./.venv/bin/flame_project --help
+
+# Or via Make
+make help
 ```
 
 Press `Ctrl+C` to exit any animation.
@@ -126,18 +153,32 @@ ANIMATIONS = {
 ### Running tests
 ```bash
 # Test module execution
-python -m flame_project fire
+python3 -m flame_project fire
 
 # Test installed package
-pip install -e .
-flame_project fire
-flame_project --list
+make install
+./.venv/bin/flame_project fire
+./.venv/bin/flame_project --list
 ```
 
 ## Troubleshooting
 
 **Colors not displaying correctly**
 - Ensure terminal supports 256-color ANSI mode
+
+**`python -m flame_project ...` fails with a syntax error**
+- Your `python` command is likely Python 2 on this machine
+- Use `python3 -m flame_project ...` instead
+
+**`pip install -e .` fails with `externally-managed-environment`**
+- Install into a virtual environment instead of the system Python
+- Run `python3 -m venv .venv && source .venv/bin/activate`
+- Then run `python -m pip install -e .`
+
+**`pip install -e .` fails while trying to download build dependencies**
+- This is typical in offline or restricted environments because `pip` creates an isolated build env
+- Use `./.venv/bin/python -m pip install -e . --no-build-isolation`
+- Or simply run `make install`
 
 **Slow performance or flickering**
 - Terminal size affects performance
