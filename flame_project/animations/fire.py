@@ -1,18 +1,65 @@
 """Fire animation using cellular automata-based flame simulation."""
 
+import random
 import sys
 import time
-import random
+
 from flame_project.animations.base import BaseAnimation
 from flame_project.utils.terminal import get_terminal_size
+
+
+PALETTES = {
+    "hot": [
+        (20, 52),
+        (35, 88),
+        (50, 124),
+        (65, 202),
+        (80, 214),
+        (96, 226),
+    ],
+    "cold": [
+        (20, 17),
+        (35, 18),
+        (50, 19),
+        (65, 27),
+        (80, 39),
+        (96, 51),
+    ],
+    "cuprum": [
+        (20, 22),
+        (35, 28),
+        (50, 34),
+        (65, 40),
+        (80, 82),
+        (96, 120),
+    ],
+}
+
+PALETTE_ALIASES = {
+    "warm": "hot",
+    "blue": "cold",
+    "green": "cuprum",
+}
+
+
+def get_palette_names():
+    """Return supported flame palette names."""
+    return sorted(PALETTES.keys())
+
+
+def normalize_palette_name(name):
+    """Resolve palette aliases to their canonical names."""
+    lowered = name.lower()
+    return PALETTE_ALIASES.get(lowered, lowered)
 
 
 class FlameBuffer:
     """Manages the 2D flame intensity buffer and fire simulation."""
 
-    def __init__(self, width, height):
+    def __init__(self, width, height, palette_name="hot"):
         self.width = width
         self.height = height
+        self.palette_name = palette_name
         self.buffer = [[0 for _ in range(width)] for _ in range(height)]
 
     def update(self):
@@ -72,53 +119,52 @@ class FlameBuffer:
         for y in range(self.height):
             line = ""
             for x in range(self.width):
-                intensity = self.buffer[y][x]
-                line += self._get_colored_char(intensity)
+                line += self._get_colored_char(self.buffer[y][x])
             lines.append(line)
 
         return "\n".join(lines)
 
     def _get_colored_char(self, intensity):
-        """Map intensity to colored character."""
-        # ANSI color codes
+        """Map intensity to a colored character."""
         RESET = "\033[0m"
 
         if intensity == 0:
             return " "
         elif intensity < 20:
-            # Dark red, dim char
             char = "░"
-            color = "\033[38;5;52m"  # Dark red
         elif intensity < 35:
-            # Red
             char = "▒"
-            color = "\033[38;5;88m"  # Medium dark red
         elif intensity < 50:
-            # Bright red
             char = "▓"
-            color = "\033[38;5;124m"  # Red
-        elif intensity < 65:
-            # Orange-red
-            char = "█"
-            color = "\033[38;5;202m"  # Orange-red
-        elif intensity < 80:
-            # Orange-yellow
-            char = "█"
-            color = "\033[38;5;214m"  # Orange-yellow
         else:
-            # Yellow-white (hottest)
             char = "█"
-            color = "\033[38;5;226m"  # Yellow
 
-        return f"{color}{char}{RESET}"
+        color = self._get_color_code(intensity)
+        return f"\033[38;5;{color}m{char}{RESET}"
+
+    def _get_color_code(self, intensity):
+        """Map intensity to an ANSI 256-color code for the selected palette."""
+        for threshold, color in PALETTES[self.palette_name]:
+            if intensity < threshold:
+                return color
+
+        return PALETTES[self.palette_name][-1][1]
 
 
 class FireAnimation(BaseAnimation):
     """Fire animation implementation."""
 
-    def __init__(self):
+    def __init__(self, palette="hot"):
         """Initialize fire animation."""
         super().__init__()
+        palette = normalize_palette_name(palette)
+
+        if palette not in PALETTES:
+            raise ValueError(
+                f"Unsupported palette '{palette}'. Available: {', '.join(get_palette_names())}"
+            )
+
+        self.palette = palette
         self.fps = 15
         self.frame_delay = 1.0 / self.fps
 
@@ -127,10 +173,7 @@ class FireAnimation(BaseAnimation):
         # Get terminal size and calculate flame dimensions
         term_width, term_height = get_terminal_size()
 
-        # Calculate flame dimensions based on terminal size
-        # Use 70% of terminal height for flame, rest is black space at top
         flame_height = max(20, int(term_height * 0.7))
-        # Use 100% of terminal width for flame
         flame_width = term_width
 
         # Calculate black space at top
@@ -140,10 +183,11 @@ class FireAnimation(BaseAnimation):
         padding_left = max(0, (term_width - flame_width) // 2)
 
         # Create flame buffer
-        flame = FlameBuffer(flame_width, flame_height)
+        flame = FlameBuffer(flame_width, flame_height, palette_name=self.palette)
 
         # Print header with black space
-        print(f"{'Fire Animation':^{term_width}}")
+        title = f"Fire Animation ({self.palette})"
+        print(f"{title:^{term_width}}")
         print(f"{'Press Ctrl+C to exit':^{term_width}}")
         print()  # Extra blank line
 
